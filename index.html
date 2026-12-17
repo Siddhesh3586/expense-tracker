@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Expense Tracker — Track every rupee</title>
+<meta name="description" content="A fast, mobile-first expense tracker. Add expenses and income, see category breakdowns and monthly totals. Your data stays in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">₹</span><div><strong>Expense Tracker</strong><small>Track every rupee</small></div></div>
+  <button id="themeBtn" class="icon-btn" aria-label="Toggle theme">🌙</button>
+</header>
+
+<main class="wrap">
+  <section class="balance-card reveal">
+    <p class="label">Total balance</p>
+    <h1 id="balance">₹0</h1>
+    <div class="balance-row">
+      <div><span class="dot in"></span> Income<strong id="totalIncome">₹0</strong></div>
+      <div><span class="dot out"></span> Expenses<strong id="totalExpense">₹0</strong></div>
+      <div><span class="dot month"></span> This month<strong id="monthExpense">₹0</strong></div>
+    </div>
+  </section>
+
+  <section class="card reveal">
+    <h2>Add transaction</h2>
+    <div class="segmented" role="tablist">
+      <button id="typeExpense" class="seg active" type="button">Expense</button>
+      <button id="typeIncome" class="seg" type="button">Income</button>
+    </div>
+    <form id="txForm">
+      <label>Title<input id="title" required maxlength="60" placeholder="e.g. Groceries, Salary, Recharge" autocomplete="off"></label>
+      <div class="grid2">
+        <label>Amount (₹)<input id="amount" required type="number" min="1" step="any" inputmode="decimal" placeholder="500"></label>
+        <label>Date<input id="date" required type="date"></label>
+      </div>
+      <label>Category
+        <select id="category"></select>
+      </label>
+      <button class="primary" type="submit">+ Add transaction</button>
+    </form>
+  </section>
+
+  <section class="card reveal">
+    <div class="card-head"><h2>Where money goes</h2><span id="breakdownHint" class="muted">Expenses by category</span></div>
+    <div id="breakdown"></div>
+  </section>
+
+  <section class="card reveal">
+    <div class="card-head"><h2>Transactions</h2><button id="clearBtn" class="text-btn" type="button">Clear all</button></div>
+    <div class="filters">
+      <input id="search" placeholder="Search transactions…" autocomplete="off">
+      <select id="filterCat"><option value="all">All categories</option></select>
+    </div>
+    <ul id="txList" class="tx-list"></ul>
+    <p id="empty" class="empty">No transactions yet. Add your first one above — try “Groceries ₹850”.</p>
+  </section>
+
+  <footer>Built by Siddhesh · Data is saved only in your browser (localStorage) · <a href="https://github.com/Siddhesh3586/expense-tracker" target="_blank" rel="noopener">View code</a></footer>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
