@@ -27,6 +27,23 @@ try { txs = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { txs = [];
 if (!Array.isArray(txs)) txs = [];
 
 function save() { localStorage.setItem(KEY, JSON.stringify(txs)); }
+// Smooth count-up for money figures (spring-like ease-out).
+const shown = {};
+function countTo(id, value, prefix = '') {
+  const el = $(id);
+  const from = shown[id] ?? 0;
+  shown[id] = value;
+  if (from === value) { el.textContent = prefix + fmt(value); return; }
+  const start = performance.now();
+  const duration = 750;
+  function tick(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 4);
+    el.textContent = prefix + fmt(from + (value - from) * eased);
+    if (p < 1 && shown[id] === value) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
 function toast(msg) {
   const el = $('toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2200);
@@ -54,19 +71,22 @@ function render() {
     const d = new Date(t.date + 'T00:00:00');
     return t.type === 'expense' && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
   }).reduce((s, t) => s + t.amount, 0);
-  $('balance').textContent = (income - expense < 0 ? '-' : '') + fmt(income - expense);
-  $('totalIncome').textContent = fmt(income);
-  $('totalExpense').textContent = fmt(expense);
-  $('monthExpense').textContent = fmt(monthExpense);
+  countTo('balance', Math.abs(income - expense), income - expense < 0 ? '-' : '');
+  countTo('totalIncome', income);
+  countTo('totalExpense', expense);
+  countTo('monthExpense', monthExpense);
 
   const byCat = {};
   txs.filter(t => t.type === 'expense').forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.amount; });
   const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-  $('breakdown').innerHTML = rows.length ? rows.map(([cat, amt]) => `
-    <div class="bar-row"><span>${iconFor(cat)} ${cat}</span>
-      <span class="bar"><i style="width:${expense ? Math.round(amt / expense * 100) : 0}%"></i></span>
+  $('breakdown').innerHTML = rows.length ? rows.map(([cat, amt], i) => `
+    <div class="bar-row" style="animation-delay:${i * 70}ms"><span>${iconFor(cat)} ${cat}</span>
+      <span class="bar"><i data-w="${expense ? Math.round(amt / expense * 100) : 0}"></i></span>
       <b>${fmt(amt)}</b></div>`).join('')
     : '<p class="empty">Add an expense and its category breakdown will appear here.</p>';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll('.bar i').forEach((bar) => { bar.style.width = bar.dataset.w + '%'; });
+  }));
 
   const q = $('search').value.trim().toLowerCase();
   const cat = $('filterCat').value;
@@ -74,8 +94,8 @@ function render() {
     .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
     .filter(t => (cat === 'all' || t.category === cat) &&
       (!q || t.title.toLowerCase().includes(q) || t.category.toLowerCase().includes(q)));
-  $('txList').innerHTML = visible.map(t => `
-    <li class="tx">
+  $('txList').innerHTML = visible.map((t, i) => `
+    <li class="tx" style="animation-delay:${Math.min(i, 8) * 55}ms">
       <span class="tx-icon">${iconFor(t.category)}</span>
       <span class="tx-main"><strong></strong><small>${t.category} · ${new Date(t.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</small></span>
       <span class="tx-amt ${t.type === 'income' ? 'in' : 'out'}">${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}</span>
